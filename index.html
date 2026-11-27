@@ -804,13 +804,59 @@
 
     // Imprime las 10 diapositivas juntas, manteniendo los estilos de cada hoja.
     function printAllSlides() {
-      const previousSlide = currentSlide;
-      document.body.classList.add('pdf-export-mode');
-      window.addEventListener('afterprint', function restorePresentation() {
-        document.body.classList.remove('pdf-export-mode');
-        goToSlide(previousSlide);
-      }, { once: true });
-      window.print();
+      // Abrir una ventana independiente para imprimir todas las diapositivas,
+      // sin depender del estado de visibilidad de la presentación principal.
+      const printWindow = window.open('', '_blank');
+      if (!printWindow) {
+        alert('El navegador bloqueó la ventana de impresión. Permite las ventanas emergentes para este sitio e inténtalo otra vez.');
+        return;
+      }
+
+      const slides = Array.from(document.querySelectorAll('main > section.slide-content'));
+      const headMarkup = Array.from(document.head.children)
+        .filter(el => !el.matches('script'))
+        .map(el => el.outerHTML).join('');
+      const configScript = document.querySelector('head script');
+      const configMarkup = configScript ? configScript.outerHTML : '';
+      const slideMarkup = slides.map(slide => {
+        const copy = slide.cloneNode(true);
+        copy.classList.remove('hidden');
+        copy.classList.add('flex');
+        copy.removeAttribute('id');
+        return copy.outerHTML;
+      }).join('');
+
+      printWindow.document.open();
+      printWindow.document.write(`<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contaminación Ambiental - Presentación completa</title>
+${headMarkup}
+${configMarkup}
+<style>
+@page { size: landscape; margin: 0; }
+html, body { margin:0!important; padding:0!important; width:100%!important; background:#020617!important; color:#f8fafc!important; -webkit-print-color-adjust:exact!important; print-color-adjust:exact!important; }
+body { display:block!important; }
+main { display:block!important; width:100%!important; height:auto!important; overflow:visible!important; }
+main > section.slide-content { display:flex!important; flex-direction:column!important; position:relative!important; box-sizing:border-box!important; width:100%!important; height:100vh!important; min-height:100vh!important; max-height:100vh!important; overflow:hidden!important; break-after:page!important; page-break-after:always!important; -webkit-print-color-adjust:exact!important; print-color-adjust:exact!important; }
+main > section.slide-content:last-child { break-after:auto!important; page-break-after:auto!important; }
+main button { visibility:hidden!important; }
+.earth-card { -webkit-print-color-adjust:exact!important; print-color-adjust:exact!important; }
+@media screen { body { padding:12px; } main > section.slide-content { margin:0 auto 12px; max-width:1200px; } }
+</style>
+</head>
+<body>
+<main>${slideMarkup}</main>
+<script>
+window.addEventListener('load', function() {
+  setTimeout(function() { window.focus(); window.print(); }, 1200);
+});
+</script>
+</body>
+</html>`);
+      printWindow.document.close();
     }
 
     // PASSWORD PROTECTED EDIT MODE (PIN: 1221)
