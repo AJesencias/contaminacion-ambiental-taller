@@ -816,8 +816,8 @@
       const headMarkup = Array.from(document.head.children)
         .filter(el => !el.matches('script'))
         .map(el => el.outerHTML).join('');
-      const configScript = document.querySelector('head script');
-      const configMarkup = configScript ? configScript.outerHTML : '';
+      const scriptsMarkup = Array.from(document.head.querySelectorAll('script'))
+        .map(el => el.outerHTML).join('');
       const slideMarkup = slides.map(slide => {
         const copy = slide.cloneNode(true);
         copy.classList.remove('hidden');
@@ -834,7 +834,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Contaminación Ambiental - Presentación completa</title>
 ${headMarkup}
-${configMarkup}
+${scriptsMarkup}
 <style>
 @page { size: landscape; margin: 0; }
 html, body { margin:0!important; padding:0!important; width:100%!important; background:#020617!important; color:#f8fafc!important; -webkit-print-color-adjust:exact!important; print-color-adjust:exact!important; }
