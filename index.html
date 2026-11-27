@@ -73,6 +73,52 @@
     .slide-bg-8 { background: linear-gradient(to bottom, rgba(2, 6, 23, 0.85), rgba(15, 23, 42, 0.92)), url('https://images.unsplash.com/photo-1497436072909-60f360e1d4b1?q=80&w=1920&auto=format&fit=crop') center/cover no-repeat; }
     .slide-bg-9 { background: linear-gradient(to bottom, rgba(2, 6, 23, 0.85), rgba(15, 23, 42, 0.92)), url('https://images.unsplash.com/photo-1466611653911-95081537e5b7?q=80&w=1920&auto=format&fit=crop') center/cover no-repeat; }
     .slide-bg-10 { background: linear-gradient(to bottom, rgba(2, 6, 23, 0.85), rgba(15, 23, 42, 0.92)), url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?q=80&w=1920&auto=format&fit=crop') center/cover no-repeat; }
+    /* Impresión de la presentación completa: una diapositiva por página */
+    @media print {
+      @page { size: landscape; margin: 0; }
+      html, body {
+        width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible !important;
+        background: #020617 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      body { display: block !important; }
+      body > header,
+      body > footer,
+      #password-modal,
+      #editor-banner,
+      #btn-export-pdf { display: none !important; }
+      main {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+      main > section.slide-content {
+        display: flex !important;
+        position: relative !important;
+        width: 100% !important;
+        height: 100vh !important;
+        min-height: 100vh !important;
+        max-height: 100vh !important;
+        overflow: hidden !important;
+        break-after: page !important;
+        page-break-after: always !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      main > section.slide-content:last-of-type {
+        break-after: auto !important;
+        page-break-after: auto !important;
+      }
+      main button { visibility: hidden !important; }
+      .earth-card { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    }
+
   </style>
 </head>
 
@@ -112,6 +158,12 @@
         <option value="9">Hoja 9: Kahoot / Quiz Evaluativo</option>
         <option value="10">Hoja 10: Reflexión Final</option>
       </select>
+
+      <!-- Exportación completa a PDF -->
+      <button onclick="printAllSlides()" id="btn-export-pdf" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition flex items-center gap-1.5 shadow">
+        <i class="fa-solid fa-file-pdf"></i>
+        <span class="hidden sm:inline">Exportar PDF (10 hojas)</span>
+      </button>
 
       <!-- Botón Modo Edición Protegido por Clave -->
       <button onclick="openPasswordModal()" id="btn-edit-mode" class="px-3 py-2 rounded-xl bg-amber-600/90 hover:bg-amber-500 text-white font-semibold text-xs transition flex items-center gap-1.5 shadow">
@@ -748,6 +800,18 @@
       document.getElementById('slide-selector').value = currentSlide;
       document.getElementById('prev-btn').disabled = (currentSlide === 1);
       document.getElementById('next-btn').disabled = (currentSlide === totalSlides);
+    }
+
+    // Imprime las 10 diapositivas juntas, manteniendo los estilos de cada hoja.
+    function printAllSlides() {
+      const previousSlide = currentSlide;
+      document.body.classList.add('pdf-export-mode');
+      window.print();
+      window.addEventListener('afterprint', function restorePresentation() {
+        document.body.classList.remove('pdf-export-mode');
+        goToSlide(previousSlide);
+        window.removeEventListener('afterprint', restorePresentation);
+      }, { once: true });
     }
 
     // PASSWORD PROTECTED EDIT MODE (PIN: 1221)
