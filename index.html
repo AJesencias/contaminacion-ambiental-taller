@@ -806,12 +806,11 @@
     function printAllSlides() {
       const previousSlide = currentSlide;
       document.body.classList.add('pdf-export-mode');
-      window.print();
       window.addEventListener('afterprint', function restorePresentation() {
         document.body.classList.remove('pdf-export-mode');
         goToSlide(previousSlide);
-        window.removeEventListener('afterprint', restorePresentation);
       }, { once: true });
+      window.print();
     }
 
     // PASSWORD PROTECTED EDIT MODE (PIN: 1221)
